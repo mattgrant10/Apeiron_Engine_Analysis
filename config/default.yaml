@@ -1,0 +1,21 @@
+app:
+  name: usde-suite
+  env: dev
+  log_level: INFO
+
+analysis:
+  min_points_stationarity: 40
+  hill_top_k: 25
+  pickands_top_k: 25
+  infinite_variance_threshold: 2.0
+
+simulation:
+  default_horizon_days: 252
+  default_paths: 1000000
+  chunk_size_paths: 100000
+  progress_min_seconds: 0.2
+
+output:
+  table_format: github
+  include_full_tables: true
+  include_progress_events: true
