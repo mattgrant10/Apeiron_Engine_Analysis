@@ -39,7 +39,17 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = [
+  "src",
+  "apps/api/src",
+  "packages/core/src",
+  "packages/ingest/src",
+  "packages/normalizer/src",
+  "packages/tail/src",
+  "packages/dependence/src",
+  "packages/simulation/src",
+  "packages/orchestration/src",
+]
 testpaths = ["tests"]
 
 [tool.ruff]

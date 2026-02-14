@@ -1,25 +1,36 @@
 # Universal Stochastic Data Explorer & Modeling Suite
 
-Production-ready starter repository implementing a modular baseline for:
-- normalized arbitrary data ingestion,
-- stochastic/tail/dependency analytics,
-- conversational-ready analysis orchestration,
-- terminal table outputs via `tabulate`,
-- progress feedback via `tqdm`,
-- FastAPI service interface for dashboard integration.
+Production-ready repository with:
+1. Existing single-package implementation (`src/usde`) for quick local execution.
+2. Monorepo-aligned implementation map scaffold (`apps/` + `packages/`) for coding-team execution.
 
 ## Repository Structure
 
 ```text
 .
+├── apps/
+│   ├── api/
+│   │   └── src/
+│   └── web/
+├── packages/
+│   ├── core/
+│   ├── ingest/
+│   ├── normalizer/
+│   ├── tail/
+│   ├── dependence/
+│   ├── simulation/
+│   └── orchestration/
 ├── config/
 │   └── default.yaml
 ├── docs/
 │   ├── IMPLEMENTATION_PLAN.md
+│   ├── IMPLEMENTATION_MAP.md
+│   ├── API_CONTRACT.md
+│   ├── CHARTSPEC.md
 │   └── TECHNICAL_BLUEPRINT_SUMMARY.md
-├── scripts/
-│   └── run_server.sh
-├── src/usde/
+├── infra/
+│   └── scripts/run_api.sh
+├── src/usde/                        # backward-compatible baseline
 │   ├── api/
 │   │   ├── app.py
 │   │   └── routes/
@@ -43,6 +54,7 @@ Production-ready starter repository implementing a modular baseline for:
 ├── tests/
 │   ├── test_contracts.py
 │   └── test_workflow.py
+├── Makefile
 ├── pyproject.toml
 └── .gitignore
 ```
@@ -56,36 +68,41 @@ source .venv/bin/activate
 pip install -e .[dev]
 ```
 
-2. Start API:
+2. Start monorepo API:
 ```bash
-bash scripts/run_server.sh
+make api
 ```
 
-3. Run CLI analysis (full tables + progress bars):
+3. Run legacy CLI analysis (full tables + progress bars):
 ```bash
 usde-cli --source-type csv --source path/to/data.csv --columns x y z
 ```
 
 4. Run tests:
 ```bash
-pytest -q
+make test
 ```
 
 ## Current Capabilities
 
-- Ingest CSV, Parquet, SQLite SQL query output, and API JSON records.
-- Apply robust scaling (Median/MAD) with transformation metadata.
-- Stationarity gate with ADF/KPSS (when sufficient data).
-- Tail scanning with Hill/Pickands estimates and Gaussian gate (`alpha < 2`).
-- Dependency matrix and tail dependence approximations (`lambda_u`,`lambda_l`).
-- Chunked Monte Carlo simulation with progress bars.
-- Result packaging into `OutputEnvelope` with classification labels and recommendations.
-- API endpoint `POST /analysis/run` for unified workflow execution.
-- WebSocket endpoint `/analysis/progress` for stage progress events.
+1. Canonical contracts in `packages/core`:
+   - `NormalizedDataset`
+   - `AnalysisState`
+   - `OutputEnvelope`
+   - `ProgressEvent`
+2. Multi-source ingestion and normalization with deterministic fingerprinting.
+3. Tail scanning (Hill/Pickands), left/right alpha scan, and infinite-variance gating.
+4. Dependence mapping with pseudo-observations and empirical tail dependence matrices.
+5. Chunked simulation engine with backend abstraction (`cpu`, optional `torch-mps`) and preview/full workflows.
+6. FastAPI endpoint surface aligned to the implementation map:
+   - dataset ingestion/profile routes
+   - analysis run/result/table/drilldown routes
+   - simulation preview/full routes
+   - WebSocket progress stream.
 
 ## Extending
 
-- Add additional source connectors under `services/ingestion.py`.
-- Upgrade copula fitting in `services/dependency_mapper.py`.
-- Add MPS-specific GPU backends in `services/simulator.py`.
-- Extend route set in `api/routes/analysis.py`.
+1. Replace empirical dependence mapper with full copula fit pipeline in `packages/dependence`.
+2. Extend `packages/simulation` with JAX Metal backend and richer SDE families.
+3. Implement full React app in `apps/web` against `docs/API_CONTRACT.md` and `docs/CHARTSPEC.md`.
+4. Add artifact persistence (Redis/object storage) behind `packages/orchestration`.
