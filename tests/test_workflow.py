@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from usde.services.workflow import run_csv_workflow
+from usde.services.workflow import run_workflow
 
 
 def test_run_csv_workflow(tmp_path: Path) -> None:
@@ -10,7 +10,13 @@ def test_run_csv_workflow(tmp_path: Path) -> None:
     fp = tmp_path / "sample.csv"
     df.to_csv(fp, index=False)
 
-    out = run_csv_workflow(str(fp), columns=["x", "y"])
+    out = run_workflow(source_type="csv", source=str(fp), columns=["x", "y"])
     assert out.tables
     assert "gaussian_enabled" in out.kpis
     assert len(out.classification_labels) >= 1
+
+
+def test_run_api_records_workflow() -> None:
+    records = [{"x": float(i), "y": float(i * 2)} for i in range(120)]
+    out = run_workflow(source_type="api", records=records, columns=["x", "y"])
+    assert any(t["name"] == "tail_scan" for t in out.tables)

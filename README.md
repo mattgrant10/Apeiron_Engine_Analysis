@@ -63,7 +63,7 @@ bash scripts/run_server.sh
 
 3. Run CLI analysis (full tables + progress bars):
 ```bash
-usde-cli --csv path/to/data.csv --columns x y z
+usde-cli --source-type csv --source path/to/data.csv --columns x y z
 ```
 
 4. Run tests:
@@ -73,17 +73,19 @@ pytest -q
 
 ## Current Capabilities
 
-- Ingest CSV and normalize into canonical `NormalizedDataset` contract.
+- Ingest CSV, Parquet, SQLite SQL query output, and API JSON records.
 - Apply robust scaling (Median/MAD) with transformation metadata.
 - Stationarity gate with ADF/KPSS (when sufficient data).
 - Tail scanning with Hill/Pickands estimates and Gaussian gate (`alpha < 2`).
 - Dependency matrix and tail dependence approximations (`lambda_u`,`lambda_l`).
 - Chunked Monte Carlo simulation with progress bars.
 - Result packaging into `OutputEnvelope` with classification labels and recommendations.
+- API endpoint `POST /analysis/run` for unified workflow execution.
+- WebSocket endpoint `/analysis/progress` for stage progress events.
 
 ## Extending
 
-- Add additional source connectors under `services/normalizer.py`.
+- Add additional source connectors under `services/ingestion.py`.
 - Upgrade copula fitting in `services/dependency_mapper.py`.
 - Add MPS-specific GPU backends in `services/simulator.py`.
 - Extend route set in `api/routes/analysis.py`.

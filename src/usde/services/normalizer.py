@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -64,10 +63,11 @@ def _median_mad_scale(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict[str, An
     return scaled, history
 
 
-def normalize_csv(path: str | Path, dataset_id: str | None = None) -> tuple[NormalizedDataset, pd.DataFrame, dict[str, Any]]:
-    p = Path(path)
-    df = pd.read_csv(p)
-
+def normalize_dataframe(
+    df: pd.DataFrame,
+    source_type: str,
+    dataset_id: str,
+) -> tuple[NormalizedDataset, pd.DataFrame, dict[str, Any]]:
     feature_types = {c: _detect_feature_type(df[c]) for c in df.columns}
     missingness = {c: float(df[c].isna().mean()) for c in df.columns}
     schema_map = {c: c for c in df.columns}
@@ -80,8 +80,8 @@ def normalize_csv(path: str | Path, dataset_id: str | None = None) -> tuple[Norm
             stationarity[col] = _stationarity_tests(df[col])
 
     nd = NormalizedDataset(
-        dataset_id=dataset_id or p.stem,
-        source_type="csv",
+        dataset_id=dataset_id,
+        source_type=source_type,  # type: ignore[arg-type]
         schema_map=schema_map,
         feature_types=feature_types,
         missingness_profile=missingness,
