@@ -1,8 +1,8 @@
-# Universal Stochastic Data Explorer & Modeling Suite
+# Apeiron | Distribution and tail diagnostics
 
-Production-ready repository with:
-1. Existing single-package implementation (`src/usde`) for quick local execution.
-2. Monorepo-aligned implementation map scaffold (`apps/` + `packages/`) for coding-team execution.
+The [Python implementation](src/usde/) fits distributional diagnostics and runs simulations. The [API contract](docs/API_CONTRACT.md) describes how the service exposes those computations. The separate web application directories are design scaffolding.
+
+To trace a complete example, read the [workflow test](tests/test_workflow.py), then the [API tests](tests/test_api.py). In a configured environment run `PYTHONPATH=src python -m pytest tests`.
 
 ## Repository Structure
 
